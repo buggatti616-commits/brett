@@ -1,4 +1,5 @@
 import "@/App.css";
+import { Toaster } from "sonner";
 import CustomCursor from "@/components/CustomCursor";
 import SmoothScroll from "@/components/SmoothScroll";
 import HeroScene from "@/components/HeroScene";
@@ -9,6 +10,7 @@ import {
   Stats,
   MarqueeBand,
   Communities,
+  Testimonials,
   Contact,
 } from "@/components/Sections";
 
@@ -16,6 +18,7 @@ function App() {
   return (
     <div className="App grain">
       <CustomCursor />
+      <Toaster theme="dark" position="bottom-right" richColors />
 
       {/* Persistent immersive backdrop */}
       <div className="fixed inset-0 z-0">
@@ -32,6 +35,7 @@ function App() {
           <Stats />
           <MarqueeBand />
           <Communities />
+          <Testimonials />
           <Contact />
         </main>
       </SmoothScroll>

@@ -1,8 +1,12 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import Marquee from "react-fast-marquee";
-import { ArrowUpRight, MapPin, ArrowDown } from "lucide-react";
+import axios from "axios";
+import { ArrowUpRight, MapPin, ArrowDown, Phone, Mail, Send, Loader2, Quote } from "lucide-react";
 import { scrollToId } from "./SmoothScroll";
+import { toast } from "sonner";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const EASE = [0.76, 0, 0.24, 1];
 
@@ -45,6 +49,7 @@ const NAV = [
   ["Vision", "vision"],
   ["Scale", "scale"],
   ["Communities", "communities"],
+  ["Voices", "voices"],
   ["Contact", "contact"],
 ];
 
@@ -198,10 +203,10 @@ export function Manifesto() {
 
 /* ---------------- Stats / Scale ---------------- */
 const STATS = [
-  { v: "300+", l: "Communities owned", span: "md:col-span-3" },
-  { v: "100K+", l: "Home sites", span: "md:col-span-3", hl: true },
-  { v: "30+", l: "States", span: "md:col-span-2" },
-  { v: "#1", l: "Private owner in the U.S.", span: "md:col-span-4", hl: true },
+  { v: "375", l: "Communities nationwide", span: "md:col-span-3" },
+  { v: "80,582", l: "Home sites", span: "md:col-span-3", hl: true },
+  { v: "31", l: "States", span: "md:col-span-2" },
+  { v: "Since 1988", l: "Privately owned & operated", span: "md:col-span-4", hl: true },
 ];
 
 export function Stats() {
@@ -330,7 +335,144 @@ export function Communities() {
   );
 }
 
-/* ---------------- Contact / Footer ---------------- */
+/* ---------------- Testimonials ---------------- */
+const TESTIMONIALS = [
+  {
+    quote:
+      "Working with RHP Properties has been a pleasure. Their knowledgeable staff and managers proves why they are the leaders in manufactured home communities. Thanks RHP!",
+    name: "Wendell",
+    role: "RHP Resident · Farmington, MI",
+  },
+  {
+    quote:
+      "RHP Properties' customer service is exceptional. Buying a new home can be stressful, but the RHP team helped me through the process. I highly recommend RHP to anyone looking for a new home.",
+    name: "Victoria",
+    role: "RHP Resident · Lewisville, TX",
+  },
+  {
+    quote:
+      "Being part of the RHP family is rewarding in so many ways. The care and compassion RHP has for our communities and staff are what sets us apart.",
+    name: "Shelley Bacon",
+    role: "Regional Manager",
+  },
+  {
+    quote:
+      "I started as an office assistant and have worked my way up to Regional Vice President. I love the people that I work with, and I can't imagine working anywhere else.",
+    name: "Michele Gicopoulos",
+    role: "Regional Vice President",
+  },
+];
+
+export function Testimonials() {
+  return (
+    <section id="voices" className="relative px-6 py-28 md:px-12 md:py-40">
+      <Reveal className="mb-16 flex items-end justify-between border-b border-border pb-8">
+        <h2 className="font-display text-4xl font-black uppercase tracking-tighter text-white md:text-6xl">
+          Voices
+        </h2>
+        <span className="text-xs uppercase tracking-[0.3em] text-glow">/ Residents & team</span>
+      </Reveal>
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        {TESTIMONIALS.map((t, i) => (
+          <Reveal key={t.name} delay={(i % 2) * 0.1}>
+            <div
+              data-testid={`testimonial-${i}`}
+              className="flex h-full flex-col justify-between rounded-xl border border-border bg-card/60 p-8 backdrop-blur-sm transition-colors hover:border-white/25 md:p-10"
+            >
+              <Quote className="h-8 w-8 text-glow" />
+              <p className="mt-6 text-lg leading-relaxed text-white/80 md:text-xl">
+                "{t.quote}"
+              </p>
+              <div className="mt-8 border-t border-border pt-6">
+                <div className="font-display text-lg font-bold uppercase tracking-tight text-white">
+                  {t.name}
+                </div>
+                <div className="mt-1 text-xs uppercase tracking-[0.25em] text-white/45">
+                  {t.role}
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Contact form ---------------- */
+function ContactForm() {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [loading, setLoading] = useState(false);
+
+  const update = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!form.name || !form.email || !form.message) {
+      toast.error("Please fill in your name, email and message.");
+      return;
+    }
+    setLoading(true);
+    try {
+      await axios.post(`${API}/leads`, form);
+      toast.success("Thanks! We'll be in touch shortly.");
+      setForm({ name: "", email: "", phone: "", message: "" });
+    } catch (err) {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const inputClass =
+    "w-full rounded-lg border border-border bg-card/60 px-4 py-3.5 text-white placeholder-white/35 outline-none transition-colors focus:border-glow";
+
+  return (
+    <form onSubmit={submit} data-testid="contact-form" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <input
+        data-testid="lead-name"
+        className={inputClass}
+        placeholder="Full name"
+        value={form.name}
+        onChange={update("name")}
+      />
+      <input
+        data-testid="lead-email"
+        className={inputClass}
+        placeholder="Email address"
+        type="email"
+        value={form.email}
+        onChange={update("email")}
+      />
+      <input
+        data-testid="lead-phone"
+        className={`${inputClass} sm:col-span-2`}
+        placeholder="Phone (optional)"
+        value={form.phone}
+        onChange={update("phone")}
+      />
+      <textarea
+        data-testid="lead-message"
+        className={`${inputClass} sm:col-span-2 min-h-[120px] resize-none`}
+        placeholder="How can we help?"
+        value={form.message}
+        onChange={update("message")}
+      />
+      <button
+        type="submit"
+        data-testid="lead-submit"
+        disabled={loading}
+        className="group flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3.5 font-display text-sm font-bold uppercase tracking-widest text-background transition-all hover:bg-glow hover:text-white disabled:opacity-60 sm:col-span-2"
+      >
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+        {loading ? "Sending" : "Send message"}
+      </button>
+    </form>
+  );
+}
+
+
 export function Contact() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.2 });
@@ -350,44 +492,73 @@ export function Contact() {
           <KineticTextInView lines={["the future"]} className="text-outline-glow" inView={inView} delay={0.1} />
         </h2>
 
-        <div className="mt-16 grid grid-cols-1 gap-10 border-t border-border pt-12 md:grid-cols-3">
-          <Reveal>
-            <div className="text-xs uppercase tracking-[0.3em] text-white/40">Email</div>
-            <a
-              href="mailto:hello@rhp.example"
-              data-testid="contact-email"
-              className="mt-3 block font-display text-xl font-bold text-white transition-colors hover:text-glow md:text-2xl"
-            >
-              hello@rhp.example
-            </a>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <div className="text-xs uppercase tracking-[0.3em] text-white/40">Headquarters</div>
-            <div className="mt-3 flex items-start gap-2 text-white/70">
-              <MapPin className="mt-1 h-4 w-4 shrink-0" />
-              <span className="text-lg leading-snug">Farmington Hills,<br />Michigan, USA</span>
-            </div>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <div className="text-xs uppercase tracking-[0.3em] text-white/40">Follow</div>
-            <div className="mt-3 flex flex-col gap-1">
-              {["LinkedIn", "Instagram", "X / Twitter"].map((s) => (
+        <div className="mt-16 grid grid-cols-1 gap-14 border-t border-border pt-12 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-2">
+            <Reveal>
+              <div className="text-xs uppercase tracking-[0.3em] text-glow">Corporate</div>
+              <a
+                href="mailto:info@rhp.com"
+                data-testid="contact-email"
+                className="mt-3 flex items-center gap-2 font-display text-lg font-bold text-white transition-colors hover:text-glow md:text-xl"
+              >
+                <Mail className="h-4 w-4 shrink-0" /> info@rhp.com
+              </a>
+              <a
+                href="mailto:Privacy@rhp.com"
+                data-testid="contact-privacy-email"
+                className="mt-2 flex items-center gap-2 text-base text-white/70 transition-colors hover:text-glow"
+              >
+                <Mail className="h-4 w-4 shrink-0" /> Privacy@rhp.com
+              </a>
+              <a
+                href="tel:+12486260737"
+                data-testid="contact-phone"
+                className="mt-2 flex items-center gap-2 text-base text-white/70 transition-colors hover:text-glow"
+              >
+                <Phone className="h-4 w-4 shrink-0" /> (248) 626-0737
+              </a>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <div className="text-xs uppercase tracking-[0.3em] text-glow">Headquarters</div>
+              <div className="mt-3 flex items-start gap-2 text-white/75">
+                <MapPin className="mt-1 h-4 w-4 shrink-0" />
+                <span className="text-base leading-snug">
+                  31200 Northwestern Hwy
+                  <br />
+                  Farmington Hills, MI 48334
+                </span>
+              </div>
+              <div className="mt-6 text-xs uppercase tracking-[0.3em] text-glow">Follow</div>
+              <div className="mt-3 flex flex-col gap-1">
                 <a
-                  key={s}
-                  href="#"
-                  data-testid={`social-${s}`}
-                  className="text-lg text-white/70 transition-colors hover:text-white"
+                  href="https://www.linkedin.com/company/rhp-properties"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="social-linkedin"
+                  className="text-base text-white/70 transition-colors hover:text-white"
                 >
-                  {s}
+                  LinkedIn — RHP Properties
                 </a>
-              ))}
-            </div>
+                <a
+                  href="https://www.youtube.com/@RHPProperties"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="social-youtube"
+                  className="text-base text-white/70 transition-colors hover:text-white"
+                >
+                  YouTube — RHP Properties
+                </a>
+              </div>
+            </Reveal>
+          </div>
+          <Reveal delay={0.15}>
+            <ContactForm />
           </Reveal>
         </div>
 
         <div className="mt-20 flex flex-col items-start justify-between gap-4 text-xs uppercase tracking-widest text-white/35 md:flex-row md:items-center">
-          <span>© {new Date().getFullYear()} RHP. All rights reserved.</span>
-          <span>Manufactured home communities · Nationwide</span>
+          <span>© {new Date().getFullYear()} RHP Properties. All rights reserved.</span>
+          <span>Live Life. Live it Here.® · Since 1988</span>
         </div>
       </div>
     </section>
