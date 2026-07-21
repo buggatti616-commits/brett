@@ -271,22 +271,22 @@ const COMMUNITIES = [
   {
     name: "Northgate Estates",
     tag: "Michigan",
-    url: "https://images.unsplash.com/photo-1539954815394-42098b94878d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNTl8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBtb2R1bGFyJTIwaG9tZSUyMGV4dGVyaW9yJTIwZGFya3xlbnwwfHx8fDE3ODQ2MzMwNDd8MA&ixlib=rb-4.1.0&q=85",
+    url: "https://images.unsplash.com/photo-1776971059480-12e00c6aee26?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBtYW51ZmFjdHVyZWQlMjBob21lJTIwY29tbXVuaXR5JTIwYWVyaWFsfGVufDB8fHx8MTc4NDYzMzEwNnww&ixlib=rb-4.1.0&q=85",
   },
   {
     name: "Cedar Ridge",
     tag: "Aerial",
-    url: "https://images.unsplash.com/photo-1767857214296-d13a3c7cdd26?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHwxfHxhZXJpYWwlMjB2aWV3JTIwbmVpZ2hib3Job29kJTIwbW9vZHl8ZW58MHx8fHwxNzg0NjMzMDQ3fDA&ixlib=rb-4.1.0&q=85",
+    url: "https://images.pexels.com/photos/8461880/pexels-photo-8461880.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
   },
   {
     name: "The Grove",
-    tag: "Modern",
-    url: "https://images.pexels.com/photos/19128268/pexels-photo-19128268.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    tag: "Nationwide",
+    url: "https://images.unsplash.com/photo-1597517846606-60e177183542?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHw0fHxtb2Rlcm4lMjBtYW51ZmFjdHVyZWQlMjBob21lJTIwY29tbXVuaXR5JTIwYWVyaWFsfGVufDB8fHx8MTc4NDYzMzEwNnww&ixlib=rb-4.1.0&q=85",
   },
   {
     name: "Summit Crossing",
-    tag: "Skyline",
-    url: "https://images.unsplash.com/photo-1764428939253-7904bbb64f01?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHw0fHxhZXJpYWwlMjB2aWV3JTIwbmVpZ2hib3Job29kJTIwbW9vZHl8ZW58MHx8fHwxNzg0NjMzMDQ3fDA&ixlib=rb-4.1.0&q=85",
+    tag: "Community",
+    url: "https://images.unsplash.com/photo-1591468309273-776263e4aeb0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBtYW51ZmFjdHVyZWQlMjBob21lJTIwY29tbXVuaXR5JTIwYWVyaWFsfGVufDB8fHx8MTc4NDYzMzEwNnww&ixlib=rb-4.1.0&q=85",
   },
 ];
 
