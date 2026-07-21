@@ -88,6 +88,15 @@ body {
     color: transparent;
 }
 
+.text-glow {
+    color: hsl(var(--glow));
+}
+
+.text-outline-glow {
+    -webkit-text-stroke: 1px hsl(var(--glow) / 0.7);
+    color: transparent;
+}
+
 .cursor-dot {
     position: fixed;
     top: 0;

@@ -63,7 +63,7 @@ export function Nav() {
           data-testid="nav-logo"
           className="font-display text-2xl font-black tracking-tighter text-white"
         >
-          RHP<span className="text-white/40">°</span>
+          RHP<span className="text-glow">°</span>
         </button>
         <nav className="hidden items-center gap-9 md:flex">
           {NAV.map(([label, id]) => (
@@ -115,7 +115,7 @@ export function Hero() {
           <KineticText
             lines={["private owner of"]}
             delay={0.5}
-            className="text-white/70"
+            className="text-glow"
           />
           <KineticText lines={["home communities"]} delay={0.65} />
         </h1>
@@ -169,7 +169,7 @@ export function Manifesto() {
         <h2 className="font-display text-4xl font-black uppercase tracking-tighter text-white md:text-6xl">
           The&nbsp;approach
         </h2>
-        <span className="text-xs uppercase tracking-[0.3em] text-white/40">/ Our principles</span>
+        <span className="text-xs uppercase tracking-[0.3em] text-glow">/ Our principles</span>
       </Reveal>
 
       <div className="divide-y divide-border">
@@ -199,16 +199,16 @@ export function Manifesto() {
 /* ---------------- Stats / Scale ---------------- */
 const STATS = [
   { v: "300+", l: "Communities owned", span: "md:col-span-3" },
-  { v: "100K+", l: "Home sites", span: "md:col-span-3" },
+  { v: "100K+", l: "Home sites", span: "md:col-span-3", hl: true },
   { v: "30+", l: "States", span: "md:col-span-2" },
-  { v: "#1", l: "Private owner in the U.S.", span: "md:col-span-4" },
+  { v: "#1", l: "Private owner in the U.S.", span: "md:col-span-4", hl: true },
 ];
 
 export function Stats() {
   return (
     <section id="scale" className="relative px-6 py-28 md:px-12 md:py-40">
       <Reveal className="mb-16 max-w-3xl">
-        <span className="mb-5 block text-xs uppercase tracking-[0.3em] text-white/40">
+        <span className="mb-5 block text-xs uppercase tracking-[0.3em] text-glow">
           / By the numbers
         </span>
         <p className="font-display text-3xl font-bold leading-tight tracking-tight text-white md:text-5xl">
@@ -227,7 +227,7 @@ export function Stats() {
               data-testid={`stat-${i}`}
               className="flex h-full flex-col justify-between p-8 md:p-10"
             >
-              <div className="font-display text-5xl font-black tracking-tighter text-white md:text-7xl">
+              <div className={`font-display text-5xl font-black tracking-tighter md:text-7xl ${s.hl ? "text-glow" : "text-white"}`}>
                 {s.v}
               </div>
               <div className="mt-8 text-xs uppercase tracking-[0.25em] text-white/45">
@@ -292,7 +292,7 @@ export function Communities() {
         <h2 className="font-display text-4xl font-black uppercase tracking-tighter text-white md:text-6xl">
           Communities
         </h2>
-        <span className="text-xs uppercase tracking-[0.3em] text-white/40">/ Selected places</span>
+        <span className="text-xs uppercase tracking-[0.3em] text-glow">/ Selected places</span>
       </Reveal>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -313,7 +313,7 @@ export function Communities() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 flex w-full items-end justify-between p-6 md:p-8">
                 <div>
-                  <div className="text-xs uppercase tracking-[0.3em] text-white/60">{c.tag}</div>
+                  <div className="text-xs uppercase tracking-[0.3em] text-glow">{c.tag}</div>
                   <div className="mt-2 font-display text-2xl font-bold uppercase tracking-tight text-white md:text-3xl">
                     {c.name}
                   </div>
@@ -343,11 +343,11 @@ export function Contact() {
       <div className="pointer-events-none absolute inset-0 grid-lines opacity-40" />
       <div className="relative z-10">
         <Reveal>
-          <div className="mb-4 text-xs uppercase tracking-[0.3em] text-white/40">/ Get in touch</div>
+          <div className="mb-4 text-xs uppercase tracking-[0.3em] text-glow">/ Get in touch</div>
         </Reveal>
         <h2 className="font-display text-[13vw] font-black uppercase leading-[0.86] tracking-tighter text-white md:text-[11vw]">
           <KineticTextInView lines={["Let's build"]} inView={inView} />
-          <KineticTextInView lines={["the future"]} className="text-outline" inView={inView} delay={0.1} />
+          <KineticTextInView lines={["the future"]} className="text-outline-glow" inView={inView} delay={0.1} />
         </h2>
 
         <div className="mt-16 grid grid-cols-1 gap-10 border-t border-border pt-12 md:grid-cols-3">
@@ -356,7 +356,7 @@ export function Contact() {
             <a
               href="mailto:hello@rhp.example"
               data-testid="contact-email"
-              className="mt-3 block font-display text-xl font-bold text-white transition-colors hover:text-white/60 md:text-2xl"
+              className="mt-3 block font-display text-xl font-bold text-white transition-colors hover:text-glow md:text-2xl"
             >
               hello@rhp.example
             </a>
