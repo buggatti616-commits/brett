@@ -110,3 +110,23 @@ body {
     mix-blend-mode: difference;
     margin: -7px 0 0 -7px;
 }
+
+.cursor-trail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 74px;
+    height: 74px;
+    margin: -37px 0 0 -37px;
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: 9997;
+    background: radial-gradient(
+        circle,
+        hsl(var(--glow) / 0.6) 0%,
+        hsl(var(--glow) / 0.28) 40%,
+        hsl(var(--glow) / 0) 72%
+    );
+    filter: blur(7px);
+    will-change: transform;
+}
