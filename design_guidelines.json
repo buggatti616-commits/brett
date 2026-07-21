@@ -1,0 +1,113 @@
+{
+  "theme": "dark",
+  "project_type": "3d_experience / immersive marketing_site (single-page scroll)",
+  "vibe": "Dark, sleek, futuristic, authoritative, high-end, $20000 website quality.",
+  "colors": {
+    "css_variables": {
+      "dark": {
+        "--background": "0 0% 3%",
+        "--foreground": "0 0% 98%",
+        "--card": "0 0% 6%",
+        "--card-foreground": "0 0% 98%",
+        "--popover": "0 0% 6%",
+        "--popover-foreground": "0 0% 98%",
+        "--primary": "0 0% 98%",
+        "--primary-foreground": "0 0% 3%",
+        "--border": "0 0% 15%",
+        "--muted": "0 0% 12%",
+        "--muted-foreground": "0 0% 60%",
+        "--accent": "0 0% 15%",
+        "--accent-foreground": "0 0% 98%"
+      }
+    }
+  },
+  "typography": {
+    "headings": {
+      "font_family": "'Outfit', sans-serif",
+      "google_font_url": "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&display=swap",
+      "styles": "font-black, tracking-tighter, uppercase or tight casing"
+    },
+    "body": {
+      "font_family": "'Manrope', sans-serif",
+      "google_font_url": "https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap",
+      "styles": "leading-relaxed, tracking-wide"
+    }
+  },
+  "3d_libraries": {
+    "required_packages": [
+      "three",
+      "@react-three/fiber",
+      "@react-three/drei",
+      "framer-motion",
+      "lenis",
+      "react-fast-marquee"
+    ],
+    "hero_3d_concept": "An interactive scene using React Three Fiber. Abstract dark geometric 3D shapes (like floating dark monoliths, metallic cubes, or abstract organic shapes) floating in a void, reacting to the user's cursor via subtle rotation and parallax. A field of glowing particles (using Points and PointMaterial in R3F) drifting slowly in the background to create deep space and scale. The background canvas should be completely transparent so it blends with the dark HTML background. The 3D canvas is positioned absolute behind the hero text.",
+    "instructions": "Ensure the 3D scene does not block interactions with the foreground elements. Use framer-motion for 3D state changes if necessary."
+  },
+  "motion": {
+    "hero_reveal": "Kinetic typography reveal: Split text into lines/words, wrap in overflow-hidden, and animate y from 100% to 0% with framer-motion (ease: [0.76, 0, 0.24, 1]).",
+    "scroll_animations": "Use framer-motion whileInView to fade up and translate Y for sections.",
+    "parallax": "Subtle framer-motion useScroll and useTransform for background elements or floating images in the communities section."
+  },
+  "layouts": {
+    "hero": "Full screen (h-screen), massive 'Outfit' heading (e.g. text-5xl md:text-[8vw] leading-none). Text should be tightly tracked. Absolute positioned 3D canvas behind.",
+    "manifesto_chapters": "Numbered list style. Large numbers (e.g. '01', '02') followed by dense, poetic but authoritative copy. Layout: grid with a narrow column for the number and a wide column for the text. Use a professional grid system (border-collapse look).",
+    "stats_scale": "Massive typography for numbers (e.g. '100K+', '$4B'), small tracking-widest overlines for labels. Create a bento grid showcasing RHP as the largest owner.",
+    "communities_portfolio": "Grid of images with clipping masks or framer-motion reveals. Real photography treated with a deliberate spotlight effect (dark overlay on default, revealing full brightness on hover) or clipped frames (e.g., subtle border-radius or angled cut corners).",
+    "editorial_marquee": "react-fast-marquee component. Giant outline text (text-transparent stroke-white border-text) drifting horizontally behind foreground elements or as a section separator.",
+    "footer": "Massive CTA. 'LET'S BUILD THE FUTURE.' Email link. Grid borders and immense padding."
+  },
+  "image_urls": [
+    {
+      "category": "Communities Showcase - Image 1",
+      "url": "https://images.unsplash.com/photo-1539954815394-42098b94878d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNTl8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBtb2R1bGFyJTIwaG9tZSUyMGV4dGVyaW9yJTIwZGFya3xlbnwwfHx8fDE3ODQ2MzMwNDd8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Dark metal modern modular home exterior"
+    },
+    {
+      "category": "Communities Showcase - Image 2",
+      "url": "https://images.unsplash.com/photo-1767857214296-d13a3c7cdd26?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHwxfHxhZXJpYWwlMjB2aWV3JTIwbmVpZ2hib3Job29kJTIwbW9vZHl8ZW58MHx8fHwxNzg0NjMzMDQ3fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Moody aerial view of community nestled in trees"
+    },
+    {
+      "category": "Communities Showcase - Image 3",
+      "url": "https://images.pexels.com/photos/19128268/pexels-photo-19128268.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Modern metal facade"
+    },
+    {
+      "category": "Communities Showcase - Image 4",
+      "url": "https://images.unsplash.com/photo-1764428939253-7904bbb64f01?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHw0fHxhZXJpYWwlMjB2aWV3JTIwbmVpZ2hib3Job29kJTIwbW9vZHl8ZW58MHx8fHwxNzg0NjMzMDQ3fDA&ixlib=rb-4.1.0&q=85",
+      "description": "City skyline emerges from fog"
+    }
+  ],
+  "components": {
+    "CustomCursor": "A fixed div that tracks mouse position using a mousemove event. Use framer-motion for smooth lagging physics. Mix-blend-mode: difference. Expands or changes color when hovering over interactive elements.",
+    "LenisScroll": "A wrapper component using the 'lenis' package inside a useEffect to provide smooth momentum scrolling.",
+    "HeroScene": "The React Three Fiber Canvas component containing the floating objects and particles.",
+    "KineticText": "A component that splits a string of text into separate span tags and animates them line-by-line using framer-motion."
+  },
+  "instructions_to_main_agent": [
+    "Install the required packages: yarn add three @react-three/fiber @react-three/drei framer-motion lenis react-fast-marquee lucide-react clsx tailwind-merge",
+    "Configure tailwind.config.js to include 'Outfit' and 'Manrope' in the font family.",
+    "Force the site into dark mode by applying the 'dark' class to the html/body or updating index.css variables as provided.",
+    "Create a custom cursor overlay with mix-blend-mode: difference.",
+    "Implement the kinetic hero text with a masked line-by-line reveal.",
+    "Create the Hero 3D background using R3F. It should feature dark, sleek 3D floating shapes and a particle field that reacts slightly to cursor movement.",
+    "Use framer-motion for scroll-reveal sections.",
+    "Build a numbered manifesto/chapters section and a stats/scale showcase.",
+    "Build the communities/portfolio showcase using the provided images. Treat the photography deliberately with spotlight overlays or clipped frames.",
+    "Include an editorial marquee using react-fast-marquee.",
+    "Use massive generous spacing (p-12, p-24) to create a luxury 'Site of the Day' Awwwards feel.",
+    "Do not use generic centered layouts or simplistic gradients. Maintain the dark, sleek, futuristic aesthetic."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition. Eg: transition: all.",
+    "You MUST NOT center align the app container, ie do not add .App { text-align: center; }.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations.",
+    "Main agent relies on provided image URLs. NEVER use placeholder URLs like via.placeholder.com.",
+    "Include data-testid attribute on all interactive and key informational elements."
+  ]
+}
