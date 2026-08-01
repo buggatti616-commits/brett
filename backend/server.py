@@ -16,6 +16,8 @@ import models as M
 from models import now_iso, gen_id
 import auth
 import ai_service
+import payments as payments_mod
+import notifications as notifications_mod
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
@@ -72,6 +74,7 @@ async def login(data: M.LoginInput):
     token = auth.create_token(user["id"])
     return {"token": token, "user": {"id": user["id"], "email": user["email"], "name": user["name"],
                                      "automation_mode": user.get("automation_mode", False),
+                                     "subscription_status": user.get("subscription_status", "inactive"),
                                      "created_at": user["created_at"]}}
 
 
@@ -81,12 +84,19 @@ async def me(user_id: str = Depends(auth.get_current_user_id)):
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return {"id": user["id"], "email": user["email"], "name": user["name"],
-            "automation_mode": user.get("automation_mode", False), "created_at": user["created_at"]}
+            "automation_mode": user.get("automation_mode", False),
+            "subscription_status": user.get("subscription_status", "inactive"),
+            "created_at": user["created_at"]}
 
 
 @api_router.post("/auth/automation-mode")
 async def toggle_automation(payload: dict, user_id: str = Depends(auth.get_current_user_id)):
     enabled = bool(payload.get("enabled", True))
+    if enabled:
+        # Enabling requires an active subscription (payment). Disabling is always allowed.
+        user = await db.users.find_one({"id": user_id})
+        if not user or user.get("subscription_status") != "active":
+            raise HTTPException(status_code=402, detail="Subscription required to enable Full Automation Mode")
     await db.users.update_one({"id": user_id}, {"$set": {"automation_mode": enabled}})
     return {"automation_mode": enabled}
 
@@ -117,7 +127,7 @@ async def list_events(user_id: str = Depends(auth.get_current_user_id)):
     return events
 
 
-@api_router.post("/events")
+@api_router.post("/events", status_code=201)
 async def create_event(data: M.EventInput, user_id: str = Depends(auth.get_current_user_id)):
     doc = data.model_dump()
     doc.update({"id": gen_id(), "user_id": user_id, "created_at": now_iso()})
@@ -158,7 +168,7 @@ async def list_bills(user_id: str = Depends(auth.get_current_user_id)):
     return bills
 
 
-@api_router.post("/bills")
+@api_router.post("/bills", status_code=201)
 async def create_bill(data: M.BillInput, user_id: str = Depends(auth.get_current_user_id)):
     doc = data.model_dump()
     doc.update({"id": gen_id(), "user_id": user_id, "created_at": now_iso()})
@@ -387,6 +397,10 @@ async def root():
     return {"message": "Auto API running"}
 
 
+# Register payment + notification routers, then include everything
+payments_mod.register_payments(api_router, db)
+notifications_mod.register_notifications(api_router, db)
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -408,7 +422,8 @@ async def seed_demo():
         await db.users.insert_one({
             "id": uid, "email": demo_email, "name": "Demo User",
             "password": auth.hash_password("demo1234"),
-            "automation_mode": True, "created_at": now_iso(),
+            "automation_mode": True, "subscription_status": "active",
+            "created_at": now_iso(),
         })
         await db.profiles.insert_one({
             "user_id": uid, "full_name": "Demo User", "email": demo_email,
@@ -417,6 +432,15 @@ async def seed_demo():
             "occupation": "Product Manager", "company": "Acme Inc", "created_at": now_iso(),
         })
         logger.info("Seeded demo user demo@auto.app / demo1234")
+    else:
+        # keep demo subscription active across restarts
+        await db.users.update_one({"email": demo_email},
+                                  {"$set": {"subscription_status": "active", "automation_mode": True}})
+    # Start the in-app notification scheduler
+    try:
+        app.state.scheduler = notifications_mod.start_scheduler(db)
+    except Exception:
+        logger.exception("Failed to start notification scheduler")
 
 
 @app.on_event("shutdown")

@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { Home, Calendar as CalIcon, Sparkles, Wallet, LayoutGrid } from "lucide-react";
 import { motion } from "framer-motion";
+import { NotificationBell } from "@/components/NotificationBell";
 
 const tabs = [
   { to: "/", label: "Home", icon: Home, testid: "nav-home" },
@@ -18,7 +19,7 @@ export function MobileShell({ children, title, right, showTop = true }) {
         <header className="sticky top-0 z-30 backdrop-blur supports-[backdrop-filter]:bg-background/70 border-b border-border/60">
           <div className="h-14 flex items-center justify-between px-4">
             <h1 className="text-lg font-semibold font-display tracking-tight" data-testid="page-title">{title}</h1>
-            <div className="flex items-center gap-2">{right}</div>
+            <div className="flex items-center gap-1">{right}<NotificationBell /></div>
           </div>
         </header>
       )}

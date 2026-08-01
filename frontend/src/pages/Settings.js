@@ -16,7 +16,11 @@ export default function Settings() {
 
   useEffect(()=>{ const saved = localStorage.getItem("auto_theme"); if(saved==="dark"){ document.documentElement.classList.add("dark"); setDark(true);} }, []);
   const toggleTheme = (v)=>{ setDark(v); document.documentElement.classList.toggle("dark", v); localStorage.setItem("auto_theme", v?"dark":"light"); };
-  const toggleAuto = async (v)=>{ await setAutomation(v); toast.success(v?"Automation on":"Automation off"); };
+  const toggleAuto = async (v)=>{
+    if (v && user?.subscription_status !== "active") { navigate("/pricing"); return; }
+    try { await setAutomation(v); toast.success(v?"Automation on":"Automation off"); }
+    catch(e){ if(e?.response?.status===402){ navigate("/pricing"); } else { toast.error("Could not update"); } }
+  };
 
   return (
     <MobileShell title="Settings">

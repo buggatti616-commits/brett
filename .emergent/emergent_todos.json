@@ -1,22 +1,30 @@
 [
   {
-    "content": "Phase 1: POC (all 5 AI tasks pass)",
+    "content": "Phase 4: Stripe sandbox provision + catalog ($9.99/mo)",
     "status": "completed"
   },
   {
-    "content": "Phase 2: Get design guidelines from design_agent",
+    "content": "Phase 4: Backend payments (checkout, status, webhook, unlock on paid)",
     "status": "completed"
   },
   {
-    "content": "Phase 2: Backend - models, CRUD, AI endpoints, auth (email/password JWT)",
+    "content": "Phase 4: In-app Smart Notifications + APScheduler (bills 3d, events 1h), gated to premium",
     "status": "completed"
   },
   {
-    "content": "Phase 2: Frontend - mobile-first shell + all pages",
+    "content": "Phase 4: Frontend - Pricing checkout, payment success/cancel, notification bell + center, gating",
     "status": "completed"
   },
   {
-    "content": "Phase 2: End-to-end testing via testing_agent_v3 (100% pass)",
-    "status": "completed"
+    "content": "Phase 4: End-to-end testing (Stripe checkout w/ test card, notifications, gating)",
+    "status": "in_progress"
+  },
+  {
+    "content": "Phase 4: Gmail + Google Calendar (SKIPPED per user - future)",
+    "status": "cancelled"
+  },
+  {
+    "content": "Phase 4: Email nudges via Resend (SKIPPED per user - future)",
+    "status": "cancelled"
   }
 ]

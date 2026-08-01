@@ -156,7 +156,7 @@ class AutoAPITester:
             "Create Event",
             "POST",
             "/events",
-            200,
+            201,
             {
                 "title": "Test Meeting",
                 "start": start,
@@ -211,7 +211,7 @@ class AutoAPITester:
             "Create Bill",
             "POST",
             "/bills",
-            200,
+            201,
             {
                 "name": "Test Electric Bill",
                 "amount": 150.50,
@@ -458,6 +458,107 @@ class AutoAPITester:
         
         self.test("Get Dashboard", "GET", "/dashboard", 200)
     
+    def test_phase4_stripe(self):
+        """Test Phase 4: Stripe Checkout"""
+        self.log("\n========== TESTING PHASE 4: STRIPE CHECKOUT ==========", "INFO")
+        
+        # Test checkout creation (authenticated)
+        success, resp = self.test("Create Stripe Checkout", "POST", "/payments/checkout", 200, 
+                                  data={"lookup_key": "automation_monthly", "origin_url": "https://test.com"})
+        
+        session_id = None
+        if success and resp:
+            session_id = resp.get('session_id')
+            checkout_url = resp.get('checkout_url')
+            self.log(f"   Session ID: {session_id[:20] if session_id else 'None'}...", "INFO")
+            self.log(f"   Checkout URL present: {bool(checkout_url)}", "INFO")
+        
+        # Test payment status (unauthenticated - temporarily remove token)
+        if session_id:
+            temp_token = self.token
+            self.token = None
+            self.test("Get Payment Status (Unauthenticated)", "GET", f"/payments/status/{session_id}", 200)
+            self.token = temp_token
+    
+    def test_phase4_gating(self):
+        """Test Phase 4: Gating (402 for free users)"""
+        self.log("\n========== TESTING PHASE 4: GATING ==========", "INFO")
+        
+        # Create a free user
+        timestamp = datetime.now().strftime('%H%M%S')
+        email = f"test_free_{timestamp}@test.com"
+        success, resp = self.test("Signup Free User", "POST", "/auth/signup", 200,
+                                  data={"email": email, "password": "Test1234!", "name": "Test Free"})
+        
+        if success and resp:
+            free_token = resp.get('token')
+            if free_token:
+                # Save current token
+                temp_token = self.token
+                self.token = free_token
+                
+                # Try to enable automation (should get 402)
+                self.test("Free User Enable Automation (Should 402)", "POST", "/auth/automation-mode", 402,
+                         data={"enabled": True})
+                
+                # Restore token
+                self.token = temp_token
+    
+    def test_phase4_notifications(self):
+        """Test Phase 4: Smart Notifications"""
+        self.log("\n========== TESTING PHASE 4: NOTIFICATIONS ==========", "INFO")
+        
+        # List notifications
+        success, resp = self.test("List Notifications", "GET", "/notifications", 200)
+        initial_count = len(resp.get('notifications', [])) if resp else 0
+        self.log(f"   Initial notifications: {initial_count}", "INFO")
+        
+        # Create event starting in 30 minutes (should trigger notification)
+        from datetime import timezone
+        start_time = datetime.now(timezone.utc) + timedelta(minutes=30)
+        end_time = start_time + timedelta(hours=1)
+        success, event_resp = self.test("Create Event for Notification", "POST", "/events", 201,
+                                        data={
+                                            "title": "Test Event for Notification",
+                                            "start": start_time.isoformat(),
+                                            "end": end_time.isoformat(),
+                                            "location": "Test Location"
+                                        })
+        
+        # Create bill due in 2 days (should trigger notification)
+        due_date = (datetime.now(timezone.utc) + timedelta(days=2)).date().isoformat()
+        success, bill_resp = self.test("Create Bill for Notification", "POST", "/bills", 201,
+                                       data={
+                                           "name": "Test Bill for Notification",
+                                           "amount": 99.99,
+                                           "due_date": due_date,
+                                           "paid": False
+                                       })
+        
+        # Trigger scan
+        success, scan_resp = self.test("Trigger Notification Scan", "POST", "/notifications/scan-now", 200)
+        if scan_resp:
+            notifications = scan_resp.get('notifications', [])
+            unread = scan_resp.get('unread', 0)
+            self.log(f"   After scan: {len(notifications)} notifications, {unread} unread", "INFO")
+            
+            # Check notification types
+            types = [n.get('type') for n in notifications]
+            self.log(f"   Notification types: {set(types)}", "INFO")
+            
+            # Test mark read
+            if notifications:
+                first_id = notifications[0].get('id')
+                self.test("Mark Notification Read", "POST", f"/notifications/{first_id}/read", 200)
+            
+            # Test mark all read
+            self.test("Mark All Notifications Read", "POST", "/notifications/read-all", 200)
+            
+            # Test delete
+            if len(notifications) > 1:
+                last_id = notifications[-1].get('id')
+                self.test("Delete Notification", "DELETE", f"/notifications/{last_id}", 200)
+    
     def run_all_tests(self):
         """Run all test suites"""
         self.log("\n" + "="*60, "INFO")
@@ -481,6 +582,11 @@ class AutoAPITester:
         self.test_form_autofill()
         self.test_agent_chat()
         self.test_dashboard()
+        
+        # Phase 4 tests
+        self.test_phase4_stripe()
+        self.test_phase4_gating()
+        self.test_phase4_notifications()
         
         elapsed = time.time() - start_time
         
