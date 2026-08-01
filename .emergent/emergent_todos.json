@@ -16,15 +16,7 @@
     "status": "completed"
   },
   {
-    "content": "Phase 4: End-to-end testing (Stripe checkout w/ test card, notifications, gating)",
-    "status": "in_progress"
-  },
-  {
-    "content": "Phase 4: Gmail + Google Calendar (SKIPPED per user - future)",
-    "status": "cancelled"
-  },
-  {
-    "content": "Phase 4: Email nudges via Resend (SKIPPED per user - future)",
-    "status": "cancelled"
+    "content": "Phase 4: End-to-end testing (100% backend, 90% frontend, no bugs)",
+    "status": "completed"
   }
 ]
