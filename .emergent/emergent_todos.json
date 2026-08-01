@@ -1,30 +1,22 @@
 [
   {
-    "content": "Phase 1: Add EMERGENT_LLM_KEY to backend .env",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 1: Create test_core.py (Claude: email draft, budget JSON, schedule parse, reminders, form autofill)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 1: Run POC & fix until all 5 AI tasks pass",
+    "content": "Phase 1: POC (all 5 AI tasks pass)",
     "status": "completed"
   },
   {
     "content": "Phase 2: Get design guidelines from design_agent",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Backend - models, CRUD, AI endpoints, auth (email/password JWT)",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Frontend - mobile-first shell, Dashboard, Calendar, Bills, Budget, Email Writer, Form Autofill, Assistant, Pricing",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Phase 2: End-to-end testing via testing_agent_v3",
-    "status": "pending"
+    "status": "in_progress"
   }
 ]
