@@ -67,7 +67,7 @@ export default function Assistant() {
             {messages.map((m) => (
               <div key={m.id || m.created_at} className={`flex ${m.role==="user"?"justify-end":"justify-start"}`}>
                 <div className={`max-w-[85%] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${m.role==="user"?"bg-primary text-primary-foreground rounded-2xl rounded-br-md":"bg-card border border-border/70 rounded-2xl rounded-bl-md"}`}>
-                  {m.content || (m.streaming ? "" : "")}
+                  {renderRich(m.content)}
                   {m.streaming && <span className="caret" />}
                 </div>
               </div>
@@ -97,5 +97,16 @@ export default function Assistant() {
         </div>
       </div>
     </MobileShell>
+  );
+}
+
+// Lightweight markdown: **bold** -> <strong>
+function renderRich(text) {
+  if (!text) return null;
+  const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((p, i) =>
+    p.startsWith("**") && p.endsWith("**")
+      ? <strong key={i} className="font-semibold">{p.slice(2, -2)}</strong>
+      : <span key={i}>{p}</span>
   );
 }

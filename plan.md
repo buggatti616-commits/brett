@@ -1,133 +1,149 @@
 # plan.md — Personal AI Automation Assistant (Mobile-First Web App)
 
 ## 1) Objectives
-- Prove the **AI core workflow** works reliably with Anthropic Claude (`claude-sonnet-4-6`) via `emergentintegrations` + `EMERGENT_LLM_KEY`.
-- Build a **mobile-first responsive web app (FARM)** around the proven AI core: scheduling, reminders, bills, budgets, email drafts, form autofill, and a streaming agent hub.
-- Deliver a v1 UX that supports a $9.99/mo “Full Automation Mode” upgrade screen (mocked upgrade in v1; real billing later).
+- ✅ Prove the **AI core workflow** works reliably with Anthropic Claude (`claude-sonnet-4-6`) via `emergentintegrations` + `EMERGENT_LLM_KEY`.
+- ✅ Build a **mobile-first responsive web app (FARM)** around the proven AI core: scheduling, reminders, bills, budgets, email drafts, form autofill, and a streaming agent hub.
+- ✅ Deliver a v1 UX that supports a $9.99/mo “Full Automation Mode” upgrade screen (**mocked upgrade** in v1; real billing later).
+- 🔜 Prepare next iteration: reliability hardening, polish, then real monetization (Stripe) and real Gmail/Google Calendar integration.
 
 ---
 
 ## 2) Implementation Steps
 
-### Phase 1 — Core AI POC (Isolation; must pass before app)
+### Phase 1 — Core AI POC (Isolation; must pass before app) ✅ COMPLETE
 **Goal:** Single script `test_core.py` validates 5 AI task types + structured outputs.
 
-**Build**
-1. Add backend `.env` key: `EMERGENT_LLM_KEY=...`; ensure `load_dotenv()` usage.
-2. Create `test_core.py` (standalone, runnable) using `emergentintegrations.llm.chat`:
-   - Configure chat: `with_model("anthropic", "claude-sonnet-4-6")`.
-   - Use **streaming** (`stream_message`) but also capture full text to validate.
-3. Implement 5 functions + validations:
+**Implemented**
+1. ✅ Added backend `.env` key: `EMERGENT_LLM_KEY=...`; ensured `load_dotenv()` usage.
+2. ✅ Created `test_core.py` (standalone, runnable) using `emergentintegrations.llm.chat`:
+   - Configured chat: `with_model("anthropic", "claude-sonnet-4-6")`.
+   - Used deterministic JSON prompting + parsing helpers.
+3. ✅ Implemented 5 tasks + validations:
    - `draft_email(prompt, tone, length) -> text`
-   - `budget_json(income, bills, variable_expenses) -> JSON` (strict schema; parse + validate required keys)
-   - `parse_schedule_nl(text, tz) -> JSON` (title, start, end, location, attendees?, recurrence?)
-   - `reminder_suggestions(context) -> JSON[]` (items with due_at, priority, source)
-   - `autofill_form(profile, form_questions) -> JSON` (question->answer mapping + confidence)
-4. Add robust prompting for **JSON-only** outputs (no prose), plus retry-on-parse-fail (max 2).
-5. Run the script with sample inputs; iterate prompts until:
-   - JSON parses consistently
-   - fields are complete + reasonable
-   - schedule parsing handles ambiguous inputs (asks clarifying question OR returns `needs_clarification=true`).
+   - `budget_json(income, bills, variable_expenses) -> JSON`
+   - `parse_schedule_nl(text, tz) -> JSON`
+   - `reminder_suggestions(context) -> JSON[]`
+   - `autofill_form(profile, form_questions) -> JSON`
+4. ✅ Added retry/backoff to handle transient provider limits.
+5. ✅ Ran and iterated until all 5 tasks pass reliably.
 
-**User stories (POC)**
-1. As a user, I can input “Write a polite email asking for a meeting” and get a usable draft.
-2. As a user, I can enter income + bills and get a budget plan as valid JSON.
-3. As a user, I can type “Dentist next Tue 3pm for 1 hour” and get structured event JSON.
-4. As a user, I can paste my upcoming bills and receive reminder suggestions.
-5. As a user, I can paste form questions and get autofilled answers from my saved profile.
-
-**Exit to Phase 2 only if:** all 5 tasks succeed with deterministic parsing/validation.
+**Exit criteria:** ✅ Met — all 5 tasks succeed with consistent parsing/validation.
 
 ---
 
-### Phase 2 — V1 App Development (FARM) 
-**Goal:** Build app around proven AI core; delay payments + real Gmail/Calendar integrations.
+### Phase 2 — V1 App Development (FARM) ✅ COMPLETE
+**Goal:** Build app around proven AI core; v1 generates drafts and manages in-app scheduling/reminders. (Real Gmail/Calendar later.)
 
-**Backend (FastAPI + MongoDB)**
-1. Data models/collections: Users, Profile, Events, Bills, Budgets, Reminders, EmailDrafts, AgentChats.
-2. Core CRUD APIs:
+**Backend (FastAPI + MongoDB)** ✅ Implemented
+1. ✅ Data models/collections: Users, Profile, Events, Bills, Budgets, Reminders, EmailDrafts, AgentChats.
+2. ✅ Core CRUD APIs:
    - Events: create/list/update/delete
-   - Bills: create/list/update/pay/unpay
-   - Budgets: store user inputs + AI result snapshot
-   - Reminders: create/list/complete
-   - Email drafts: create/list
+   - Bills: create/list/update/mark paid/delete
+   - Budgets: persist AI result snapshot + retrieve latest
+   - Reminders: create/list/update/complete/delete
+   - Email drafts: create/list/delete
    - Profile: get/update
-3. AI endpoints (wrap Phase-1 proven prompts/schemas):
-   - `/ai/email-draft` (stream result)
-   - `/ai/budget-suggest` (returns JSON)
-   - `/ai/parse-event` (returns JSON)
-   - `/ai/reminders-suggest` (returns JSON list)
-   - `/ai/form-autofill` (returns JSON)
-   - `/ai/agent-chat/stream` (agent hub; routes to the right tool/prompt)
-4. Streaming: SSE with `X-Accel-Buffering: no`; store chat history in Mongo.
+3. ✅ AI endpoints (Claude-backed):
+   - `POST /api/ai/email-draft/stream` (SSE streaming)
+   - `POST /api/ai/budget-suggest` (JSON)
+   - `POST /api/ai/parse-event` (JSON)
+   - `POST /api/ai/reminders-suggest` (JSON list)
+   - `POST /api/ai/form-autofill` (JSON)
+   - `POST /api/agent-chat/stream` (SSE streaming)
+4. ✅ Streaming support: SSE with `X-Accel-Buffering: no`; chat persisted in Mongo.
+5. ✅ Auth included in Phase 2 (moved up from original plan): email/password + JWT.
+6. ✅ Seeded demo account for testing:
+   - `demo@auto.app / demo1234` (created at backend startup; can be removed before production).
 
-**Frontend (React, mobile-first)**
-1. App shell: bottom nav (Dashboard, Calendar, Bills, Assistant, Profile).
-2. Dashboard: upcoming events, bills due soon, budget snapshot, active reminders, quick actions.
-3. Calendar: event list + add/edit; “Add with AI” NL input.
-4. Bills: add recurring/non-recurring bills, due dates, mark paid; auto-generate reminders.
-5. Budget: income + expense entry; “Generate budget” uses AI; show allocations + tips.
-6. Email Writer: prompt + tone/length → streamed draft; save/copy; draft history.
-7. Form Autofill: profile editor + paste form questions → answers table + copy.
-8. Assistant (Agent Hub): chat UI with streaming; can create event/budget/email/reminders/autofill.
-9. Pricing screen: “Full Automation Mode $9.99/mo” (UI + feature comparison; mocked upgrade state).
+**Frontend (React, mobile-first)** ✅ Implemented
+1. ✅ Mobile-native app shell: fixed 5-tab bottom nav (Home, Calendar, Assistant, Money, More) + sticky top bar.
+2. ✅ Login/Signup (email/password) + demo login.
+3. ✅ Dashboard: upcoming events, bills due, budget snapshot, reminders, quick actions.
+4. ✅ Assistant: streaming chat UI + suggested prompts + lightweight `**bold**` rendering.
+5. ✅ Calendar: month view + agenda list + “Add with AI” parse preview + save.
+6. ✅ Money:
+   - Bills: add/edit/mark paid/delete, due-soon states
+   - Budget: inputs + AI generate + donut chart + tips
+7. ✅ Email Writer: streaming draft generation + copy/save + draft history.
+8. ✅ Form Autofill: uses stored profile + generates answer list with confidence.
+9. ✅ Reminders: add/manual + AI suggestions, complete/dismiss.
+10. ✅ Pricing: “Full Automation Mode $9.99/mo” screen + feature comparison + mocked upgrade (toggles `automation_mode`).
+11. ✅ Settings: automation toggle + theme (dark mode) + sign out.
+12. ✅ Profile editor for autofill.
 
-**User stories (V1)**
-1. As a user, I can ask the Assistant to draft an email and save it to my draft history.
-2. As a user, I can type a natural-language schedule request and see it become a calendar event.
-3. As a user, I can enter bills and see which are due soon with reminders I can complete.
-4. As a user, I can enter income/expenses and receive an AI budget plan I can revisit later.
-5. As a user, I can maintain a profile and auto-fill pasted form questions in one click.
+**Testing (End of Phase 2)** ✅ Complete
+- ✅ `testing_agent_v3` passed:
+  - Backend: **100% (32/32)**
+  - Frontend: core flows verified end-to-end
 
-**End of Phase 2:** run `testing_agent_v3` for end-to-end flows across all tabs.
+**User stories (V1)** ✅ All supported
+1. Draft an email and save it.
+2. Natural-language scheduling → calendar event.
+3. Bills tracked + due soon + mark paid.
+4. Income/expenses → AI budget plan (persisted).
+5. Profile → one-click form autofill.
 
 ---
 
-### Phase 3 — Auth + Hardening + Monetization Prep
-**Goal:** Add JWT auth and tighten reliability/UX.
+### Phase 3 — Hardening + Monetization Prep (Next) 🔜
+**Goal:** Improve production readiness, reliability, and the paywall/feature gating.
 
-1. Implement email/password auth + JWT; migrate all data to user-scoped queries.
-2. Add rate limits + request validation; better error/empty/loading states.
-3. Add “automation mode” feature flags (free vs full) to support the paywall logic.
-4. Improve agent hub routing: detect intent (email/budget/event/reminder/form) + run correct schema.
-5. Add reminder scheduling logic (in-app) + recurring bill handling improvements.
+1. Reliability + resilience
+   - Add request rate limiting and per-user quotas (especially AI streaming endpoints).
+   - Add robust server-side validation + stricter schemas.
+   - Improve retry/timeout behavior and user-facing error states.
+2. UX + polish
+   - Markdown rendering enhancements (lists/links) or adopt a safe minimal renderer.
+   - Accessibility review (focus states, ARIA for icon buttons, keyboard navigation).
+   - Better empty states + onboarding tips.
+3. Feature gating
+   - Enforce free vs “Full Automation Mode” limits (server-side), not only UI.
+4. Observability
+   - Add structured logs + request IDs; basic analytics/events.
+5. Data safety
+   - Add export/delete-account endpoints.
 
 **User stories (Phase 3)**
-1. As a user, I can create an account and my data stays private across sessions.
-2. As a user, I can log in on a new device and see my events/bills/budgets.
-3. As a user, I can see clear errors when AI output is ambiguous and be prompted to clarify.
-4. As a user, I can toggle “Full Automation Mode” and see what features unlock.
-5. As a user, I can rely on consistent reminders for recurring bills.
+1. As a user, I get consistent AI results and clear guidance when something is ambiguous.
+2. As a user, I can clearly see what’s included in free vs paid.
+3. As a user, I can export or delete my data.
+4. As a user, the app feels faster/more polished (better loading and error states).
+5. As a user, I can trust the app with bills/budget info (privacy + controls).
 
-**End of Phase 3:** run `testing_agent_v3` again.
+**End of Phase 3:** re-run `testing_agent_v3` with load/latency checks.
 
 ---
 
-### Phase 4+ — Integrations & Payments (Later)
-1. Stripe subscriptions + webhooks (real $9.99/mo).
-2. Real Gmail + Google Calendar integration (OAuth) for send + sync.
-3. Push/email notifications; background jobs.
+### Phase 4+ — Integrations & Payments (Later) 🔜
+1. Stripe subscriptions + webhooks (real $9.99/mo, enforce entitlements).
+2. Real Gmail integration (OAuth) for sending approved drafts.
+3. Real Google Calendar integration (OAuth) for sync.
+4. Notifications
+   - Push/email notifications + background jobs (bill due, upcoming events, reminders).
+5. Audit log
+   - Activity feed: “what the assistant did” and when.
 
 **User stories (Phase 4+)**
-1. As a user, I can subscribe and automatically unlock Full Automation Mode.
-2. As a user, I can connect Google Calendar and have events sync both ways.
+1. As a user, I can subscribe and unlock Full Automation Mode automatically.
+2. As a user, I can connect Google Calendar and sync events.
 3. As a user, I can connect Gmail and send an approved draft.
-4. As a user, I can receive push notifications for due bills and upcoming events.
-5. As a user, I can audit what the assistant did (activity log).
+4. As a user, I receive notifications for due bills and upcoming events.
+5. As a user, I can audit assistant actions.
 
 ---
 
 ## 3) Next Actions
-1. Create `test_core.py` and iterate prompts until JSON outputs validate reliably.
-2. Freeze schemas/prompts from POC into backend AI service module.
-3. Build Phase-2 app (frontend + backend) around those proven AI calls; implement SSE streaming.
-4. Run `testing_agent_v3`; fix UX/data-flow issues.
-5. Add JWT auth (Phase 3) only after core UX is stable.
+1. ✅ (Done) POC + schemas validated; integrated into backend AI service.
+2. ✅ (Done) Build and ship v1 app + streaming endpoints.
+3. ✅ (Done) End-to-end test with `testing_agent_v3`.
+4. 🔜 Remove/guard demo seed account before production release.
+5. 🔜 Implement Phase 3 hardening (quotas, feature gating, observability).
+6. 🔜 Build Phase 4 monetization + Google integrations.
 
 ---
 
 ## 4) Success Criteria
-**Phase 1:** `test_core.py` passes all 5 AI tasks with consistent JSON parsing + validation.
-**Phase 2:** Mobile-first app supports end-to-end flows (schedule → event, bills → reminders, income → budget, prompt → email draft, profile → form autofill, agent chat streaming).
-**Phase 3:** Auth works, data is isolated per user, and assistant behavior is reliable with graceful clarification.
-**Phase 4+:** Payments + Google integrations work in production-like testing with robust webhook/OAuth handling.
+- ✅ **Phase 1:** `test_core.py` passes all 5 AI tasks with consistent JSON parsing + validation.
+- ✅ **Phase 2:** Mobile-first app supports end-to-end flows (schedule → event, bills → reminders, income → budget, prompt → email draft, profile → form autofill, agent chat streaming).
+- 🔜 **Phase 3:** App is production-hardened: stable AI endpoints, enforced feature gating, strong UX/error handling, and privacy controls.
+- 🔜 **Phase 4+:** Real subscriptions + OAuth integrations + notifications + audit log operating reliably in production-like conditions.
